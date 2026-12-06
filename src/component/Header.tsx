@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import AppLinks from "./AppLinks";
+import Link from "next/link";
 
 
 gsap.registerPlugin(ScrollTrigger);
@@ -155,9 +156,14 @@ const Header = () => {
           />
           <span className="font-display font-bold text-xl sm:text-2xl tracking-tighter">MABKET</span>
         </div>
-        <button onClick={handleGetStarted} className="rounded-full bg-amber-flame px-4 py-2 sm:px-8 sm:py-3 text-xs sm:text-sm font-display font-bold text-black transition-transform hover:scale-105 active:scale-95">
-          Get Started
-        </button>
+        <div className="flex items-center gap-3 sm:gap-6">
+          <Link href="/shop" className="py-2 font-display font-bold text-xs sm:text-sm whitespace-nowrap hover:underline decoration-amber-flame decoration-4 underline-offset-4">
+            For Shoppers
+          </Link>
+          <button onClick={handleGetStarted} className="rounded-full bg-amber-flame px-4 py-2 sm:px-8 sm:py-3 text-xs sm:text-sm font-display font-bold text-black transition-transform hover:scale-105 active:scale-95">
+            Get Started
+          </button>
+        </div>
       </nav>
 
       {/* Hero Content */}
