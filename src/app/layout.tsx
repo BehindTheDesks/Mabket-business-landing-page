@@ -5,6 +5,7 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-space-grotesk' });
 
 export const metadata = {
+  metadataBase: new URL("https://mabket.app"),
   title: "MABKET | Smart Business Management for Modern SMEs",
   description: "Manage your orders, inventory, and finances in one playful yet powerful platform. Join the MABKET waitlist for smarter business management.",
   keywords: ["business management", "SME tools", "inventory tracking", "order management", "MABKET"],

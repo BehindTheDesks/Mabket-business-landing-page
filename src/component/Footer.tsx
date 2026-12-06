@@ -84,6 +84,7 @@ const Footer = () => {
             <ul className="space-y-3 md:space-y-4 font-medium text-base md:text-lg opacity-80">
               <li><a href="#" className="hover:text-amber-flame hover:underline decoration-4 transition-all">Features</a></li>
               <li><Link href="/pricing" className="hover:text-amber-flame hover:underline decoration-4 transition-all">Pricing</Link></li>
+              <li><Link href="/shop" className="hover:text-amber-flame hover:underline decoration-4 transition-all">For Shoppers</Link></li>
             </ul>
           </div>
 
