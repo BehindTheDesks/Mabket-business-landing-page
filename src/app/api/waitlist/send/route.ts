@@ -33,9 +33,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Enter your email and business name' }, { status: 400 });
   }
 
+  // Only this email's unsubscribe link carries it, so only the address owner can leave the list
+  const unsubscribeToken = crypto.randomUUID();
   const { error: insertError } = await supabase.from('waitlist').insert([
     {
       email,
+      unsubscribe_token: unsubscribeToken,
       business_name: businessName,
       industry: field(body.industry, 100),
       state: field(body.state, 100),
@@ -60,7 +63,7 @@ export async function POST(req: Request) {
 
   const encodedEmail = encodeURIComponent(email);
   // Page shown to the user when they click Unsubscribe in the email
-  const unsubscribeUrl = `https://mabket.app/unsubscribe?email=${encodedEmail}`;
+  const unsubscribeUrl = `https://mabket.app/unsubscribe?email=${encodedEmail}&token=${unsubscribeToken}`;
 
   const { error } = await resend.emails.send({
     from: `Rose at mabket <${fromEmail}>`,
