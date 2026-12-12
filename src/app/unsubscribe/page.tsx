@@ -11,19 +11,21 @@ export const metadata: Metadata = {
 export default async function UnsubscribePage({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string }>;
+  searchParams: Promise<{ email?: string; token?: string }>;
 }) {
-  const { email } = await searchParams;
+  const { email, token } = await searchParams;
 
+  // The token comes from the welcome email, so nobody can remove someone else's address
   let success = false;
+  const validToken = !!token && /^[0-9a-f-]{36}$/i.test(token);
 
-  if (email) {
-    const { error } = await supabase
-      .from('waitlist')
-      .delete()
-      .eq('email', decodeURIComponent(email));
+  if (email && validToken) {
+    const { data, error } = await supabase.rpc('waitlist_unsubscribe', {
+      p_email: email,
+      p_token: token,
+    });
 
-    success = !error;
+    success = !error && data === true;
   }
 
   return (
@@ -39,7 +41,7 @@ export default async function UnsubscribePage({
                 You&apos;re out.
               </h1>
               <p className="text-lg font-medium opacity-70 mb-8">
-                {email ? decodeURIComponent(email) : 'Your email'} has been removed from the mabket waitlist. No more emails from us.
+                {email} has been removed from the mabket waitlist. No more emails from us.
               </p>
               <p className="text-base font-medium opacity-50 mb-8">
                 Changed your mind? You can always rejoin from the homepage.
@@ -51,9 +53,11 @@ export default async function UnsubscribePage({
                 Hmm.
               </h1>
               <p className="text-lg font-medium opacity-70 mb-8">
-                {email
-                  ? "We couldn't find that email on the waitlist. It may have already been removed."
-                  : 'No email address was provided.'}
+                {!email
+                  ? 'No email address was provided.'
+                  : !validToken
+                    ? "This link is missing its unsubscribe code. Reply to any of our emails and we'll remove you."
+                    : "We couldn't find that email on the waitlist. It may have already been removed."}
               </p>
             </>
           )}
