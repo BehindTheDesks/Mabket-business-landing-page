@@ -2,7 +2,6 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import gsap from "gsap";
-import { supabase } from "../utils/supabase";
 import confetti from "canvas-confetti";
 
 const NIGERIAN_STATES = [
@@ -112,40 +111,25 @@ export default function WaitlistForm() {
       formData.industry === "Others" ? formData.otherIndustry : formData.industry;
 
     try {
-      const { error: supabaseError } = await supabase.from("waitlist").insert([
-        {
+      // The server joins the list and sends the welcome email, so the email only goes to new sign-ups
+      const res = await fetch("/api/waitlist/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           email: formData.email,
-          business_name: formData.businessName,
+          businessName: formData.businessName,
           industry: finalIndustry,
           state: formData.state,
-          business_type: formData.businessType,
-          social_media_link: formData.socialMediaLink || null,
-        },
-      ]);
+          businessType: formData.businessType,
+          socialMediaLink: formData.socialMediaLink || null,
+        }),
+      });
 
-      if (supabaseError) {
-        if (supabaseError.code === "23505") {
-          setError("This email is already on the waitlist!");
-        } else {
-          console.error("Supabase insert error:", supabaseError);
-          setError("Something went wrong. Please try again.");
-        }
+      if (!res.ok) {
+        const { error: message } = await res.json().catch(() => ({ error: null }));
+        setError(message || "Something went wrong. Please try again.");
         setIsSubmitting(false);
         return;
-      }
-
-      // Trigger welcome email (non-blocking)
-      try {
-        await fetch("/api/waitlist/send", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: formData.email,
-            businessName: formData.businessName,
-          }),
-        });
-      } catch (emailErr) {
-        console.error("Failed to send welcome email:", emailErr);
       }
 
       if (contentRef.current) {
