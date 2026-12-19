@@ -112,3 +112,39 @@ export const getShop = cache(async (handle: string): Promise<SharedShop | null> 
     cover: first?.images?.find(Boolean) ?? (first?.video_playback_id ? muxThumbnail(first.video_playback_id) : null),
   };
 });
+
+export type SpinSlice = { id: string; label: string; color: string };
+
+/** The spin wheel's prizes (set in mabket-admin). Weights stay in the database. */
+export async function getSpinSlices(): Promise<SpinSlice[] | null> {
+  if (!db) return null;
+  const { data, error } = await db.rpc("spin_wheel_items");
+  if (error) console.error("Spin wheel not loaded", error.message);
+  return error ? null : ((data ?? []) as SpinSlice[]);
+}
+
+export type SpinError = { error: string; code: "no_prizes" | "bad_contact" | "no_spins" | "failed" };
+
+const spinError = (what: string, error: { code?: string; message?: string } | null): SpinError => {
+  if (error?.code === "SP001") return { code: "no_prizes", error: "There are no prizes on the wheel right now." };
+  if (error?.code === "SP002") return { code: "bad_contact", error: "Enter a valid email address or phone number." };
+  if (error?.code === "SP003") return { code: "no_spins", error: "You've used all your spins. Thanks for playing!" };
+  console.error(what, error?.message);
+  return { code: "failed", error: "The wheel got stuck. Try again." };
+};
+
+/** How many spins this contact has left. `contact` must already be tidied (see app/spin/contact.ts). */
+export async function spinsLeft(contact: string): Promise<{ left: number } | SpinError> {
+  if (!db) return { code: "failed", error: "The wheel isn't set up yet." };
+  const { data, error } = await db.rpc("spin_wheel_left", { p_contact: contact });
+  return error || typeof data !== "number" ? spinError("Spins left not loaded", error) : { left: data };
+}
+
+/** One spin: the database checks the contact's limit, picks the winner by the admin's chances and records it. */
+export async function spinWheel(contact: string): Promise<{ id: string; label: string; left: number } | SpinError> {
+  if (!db) return { code: "failed", error: "The wheel isn't set up yet." };
+  const { data, error } = await db.rpc("spin_wheel", { p_contact: contact });
+  const won = (data as { item_id: string; item_label: string; spins_left: number }[] | null)?.[0];
+  if (error || !won) return spinError("Spin failed", error);
+  return { id: won.item_id, label: won.item_label, left: won.spins_left };
+}
