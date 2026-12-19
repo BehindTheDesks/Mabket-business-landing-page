@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import AppLinks from "./AppLinks";
 import Link from "next/link";
+import { Menu, X } from "lucide-react";
 
 
 gsap.registerPlugin(ScrollTrigger);
@@ -14,6 +15,20 @@ const Header = () => {
   const textRef = useRef<HTMLHeadingElement>(null);
   const wordsRef = useRef<HTMLSpanElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Close the phone menu with Escape or a tap outside it
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    const onTap = (e: PointerEvent) => !navRef.current?.contains(e.target as Node) && setMenuOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onTap);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onTap);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -156,14 +171,37 @@ const Header = () => {
           />
           <span className="font-display font-bold text-xl sm:text-2xl tracking-tighter">MABKET</span>
         </div>
-        <div className="flex items-center gap-3 sm:gap-6">
-          <Link href="/shop" className="py-2 font-display font-bold text-xs sm:text-sm whitespace-nowrap hover:underline decoration-amber-flame decoration-4 underline-offset-4">
+        <div className="flex items-center gap-2 sm:gap-6">
+          <Link href="/shop" className="hidden sm:inline py-2 font-display font-bold text-sm whitespace-nowrap hover:underline decoration-amber-flame decoration-4 underline-offset-4">
             For Shoppers
+          </Link>
+          <Link href="/spin" className="hidden sm:inline py-2 font-display font-bold text-sm whitespace-nowrap hover:underline decoration-amber-flame decoration-4 underline-offset-4">
+            Spin &amp; Win
           </Link>
           <button onClick={handleGetStarted} className="rounded-full bg-amber-flame px-4 py-2 sm:px-8 sm:py-3 text-xs sm:text-sm font-display font-bold text-black transition-transform hover:scale-105 active:scale-95">
             Get Started
           </button>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label="Menu"
+            className="sm:hidden flex h-11 w-11 items-center justify-center rounded-full border-2 border-carbon-black bg-white focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-sapphire"
+          >
+            {menuOpen ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
+          </button>
         </div>
+        {menuOpen && (
+          <div id="mobile-menu" className="sm:hidden absolute right-0 top-full mt-3 w-56 rounded-3xl brutalist-card bg-white p-2 flex flex-col">
+            <Link href="/shop" onClick={() => setMenuOpen(false)} className="min-h-11 flex items-center rounded-2xl px-4 font-display font-bold hover:bg-platinum">
+              For Shoppers
+            </Link>
+            <Link href="/spin" onClick={() => setMenuOpen(false)} className="min-h-11 flex items-center rounded-2xl px-4 font-display font-bold hover:bg-platinum">
+              Spin &amp; Win
+            </Link>
+          </div>
+        )}
       </nav>
 
       {/* Hero Content */}
